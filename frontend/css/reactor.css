@@ -1,0 +1,333 @@
+/* ========================================================
+   J.A.R.V.I.S. CENTRAL ARC REACTOR & DYNAMIC STATE VISUALIZER
+   ======================================================== */
+
+.reactor-stage-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 10px 0;
+}
+
+.reactor-wrapper {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.reactor-wrapper:hover {
+  transform: scale(1.02);
+}
+
+/* Reactor Base Layers */
+.reactor-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Outer Tech Ring with Tickmarks */
+.reactor-outer-ring {
+  width: 310px;
+  height: 310px;
+  border: 1px dashed rgba(0, 240, 255, 0.35);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.15), inset 0 0 15px rgba(0, 240, 255, 0.08);
+  animation: rotateClockwise 36s linear infinite;
+}
+
+/* Secondary Segmented Ring */
+.reactor-segmented-ring {
+  width: 270px;
+  height: 270px;
+  border: 2px solid transparent;
+  border-top-color: var(--cyan-core);
+  border-bottom-color: var(--cyan-core);
+  animation: rotateCounterClockwise 22s linear infinite;
+  filter: drop-shadow(0 0 8px var(--cyan-core));
+}
+
+/* Tertiary Coordinate Ring */
+.reactor-coord-ring {
+  width: 230px;
+  height: 230px;
+  border: 1px dotted rgba(0, 119, 255, 0.5);
+  animation: rotateClockwise 16s linear infinite;
+}
+
+/* Inner Power Ring */
+.reactor-inner-ring {
+  width: 180px;
+  height: 180px;
+  border: 2px solid rgba(0, 240, 255, 0.4);
+  border-left-color: var(--cyan-bright);
+  border-right-color: var(--cyan-bright);
+  box-shadow: 0 0 25px rgba(0, 240, 255, 0.3);
+  animation: rotateCounterClockwise 10s linear infinite;
+}
+
+/* Central Core Arc Reactor */
+.reactor-core {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, var(--cyan-bright) 35%, #0077ff 70%, rgba(2, 4, 10, 0.8) 100%);
+  box-shadow: 
+    0 0 30px var(--cyan-core),
+    0 0 60px rgba(0, 240, 255, 0.6),
+    inset 0 0 20px #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: corePulse 3.5s infinite ease-in-out;
+  z-index: 5;
+}
+
+/* Reactor Coil Segments (Triangle / Hexagonal Stark Design) */
+.reactor-coils {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: rotateClockwise 28s linear infinite;
+}
+
+.reactor-coil {
+  position: absolute;
+  width: 8px;
+  height: 22px;
+  background: rgba(0, 240, 255, 0.75);
+  box-shadow: 0 0 8px var(--cyan-bright);
+  border-radius: 2px;
+}
+
+/* Audio Waveform Canvas Overlay */
+.reactor-waveform-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 320px;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* Holographic State Reticle */
+.reactor-state-text {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.reactor-status-heading {
+  font-family: var(--font-hud);
+  font-size: 1.15rem;
+  letter-spacing: 3px;
+  color: var(--cyan-core);
+  text-shadow: 0 0 10px var(--cyan-glow);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.reactor-status-subtext {
+  font-family: var(--font-tech);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+/* Live Dynamic Transcript Bubble */
+.reactor-transcript-bubble {
+  max-width: 600px;
+  width: 90%;
+  margin-top: 16px;
+  background: var(--bg-card);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--cyan-border);
+  border-radius: var(--hud-radius);
+  padding: 12px 20px;
+  text-align: center;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  font-family: var(--font-tech);
+  font-size: 0.95rem;
+  color: var(--text-main);
+  transition: all 0.3s ease;
+}
+
+/* Quick Voice Action Chips */
+.quick-action-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 16px;
+  max-width: 640px;
+}
+
+.action-chip {
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  border-radius: 14px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-tech);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-chip:hover {
+  background: rgba(0, 240, 255, 0.2);
+  color: var(--cyan-core);
+  border-color: var(--cyan-core);
+  box-shadow: 0 0 10px var(--cyan-glow);
+  transform: translateY(-1px);
+}
+
+/* ========================================================
+   FUNCTIONAL ANIMATION STATE CLASSES
+   ======================================================== */
+
+/* 1. IDLE: Slow pulsing reactor */
+.state-idle .reactor-core {
+  animation: corePulse 4s infinite ease-in-out;
+}
+
+/* 2. LISTENING: Animated audio waveform */
+.state-listening .reactor-core {
+  box-shadow: 0 0 45px var(--accent-green), 0 0 80px rgba(0, 255, 136, 0.5), inset 0 0 25px #ffffff;
+  background: radial-gradient(circle, #ffffff 0%, #34d399 40%, #059669 80%);
+}
+.state-listening .reactor-inner-ring {
+  border-color: var(--accent-green);
+  animation: rotateCounterClockwise 5s linear infinite;
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+}
+.state-listening .reactor-status-heading {
+  color: var(--accent-green);
+  text-shadow: 0 0 12px rgba(0, 255, 136, 0.6);
+}
+
+/* 3. THINKING: Rapid processing rings */
+.state-thinking .reactor-core {
+  box-shadow: 0 0 50px var(--accent-gold), 0 0 90px rgba(255, 190, 11, 0.5), inset 0 0 30px #ffffff;
+  background: radial-gradient(circle, #ffffff 0%, #fbbf24 40%, #d97706 80%);
+}
+.state-thinking .reactor-segmented-ring {
+  border-top-color: var(--accent-gold);
+  border-bottom-color: var(--accent-gold);
+  animation: rotateCounterClockwise 4s linear infinite;
+}
+.state-thinking .reactor-inner-ring {
+  animation: rotateClockwise 2.5s linear infinite;
+  border-color: var(--accent-gold);
+}
+.state-thinking .reactor-status-heading {
+  color: var(--accent-gold);
+  text-shadow: 0 0 12px rgba(255, 190, 11, 0.6);
+}
+
+/* 4. SPEAKING: Active voice audio visualizer */
+.state-speaking .reactor-core {
+  box-shadow: 0 0 50px #3b82f6, 0 0 90px rgba(59, 130, 246, 0.6), inset 0 0 25px #ffffff;
+  animation: voicePulse 0.4s infinite alternate ease-in-out;
+}
+.state-speaking .reactor-status-heading {
+  color: #60a5fa;
+  text-shadow: 0 0 12px rgba(96, 165, 250, 0.6);
+}
+
+/* 5. EXECUTING: Current task reticle & progress */
+.state-executing .reactor-core {
+  box-shadow: 0 0 45px var(--accent-orange), 0 0 85px rgba(255, 119, 0, 0.5), inset 0 0 25px #ffffff;
+  background: radial-gradient(circle, #ffffff 0%, #fb923c 40%, #ea580c 80%);
+}
+.state-executing .reactor-outer-ring {
+  border-color: var(--accent-orange);
+  animation: rotateClockwise 6s linear infinite;
+}
+.state-executing .reactor-status-heading {
+  color: var(--accent-orange);
+  text-shadow: 0 0 12px rgba(255, 119, 0, 0.6);
+}
+
+/* 6. COMPLETED: Success flare */
+.state-completed .reactor-core {
+  box-shadow: 0 0 70px var(--accent-green), 0 0 120px rgba(0, 255, 136, 0.8), inset 0 0 35px #ffffff;
+  background: radial-gradient(circle, #ffffff 0%, #10b981 40%, #047857 80%);
+  animation: successFlash 1s ease-out;
+}
+.state-completed .reactor-status-heading {
+  color: var(--accent-green);
+  text-shadow: 0 0 14px rgba(0, 255, 136, 0.8);
+}
+
+/* 7. FAILED: Clear error alert */
+.state-failed .reactor-core {
+  box-shadow: 0 0 65px var(--accent-red), 0 0 110px rgba(255, 51, 102, 0.8), inset 0 0 30px #ffffff;
+  background: radial-gradient(circle, #ffffff 0%, #f43f5e 40%, #be123c 80%);
+  animation: failShake 0.6s ease-in-out;
+}
+.state-failed .reactor-segmented-ring {
+  border-top-color: var(--accent-red);
+  border-bottom-color: var(--accent-red);
+}
+.state-failed .reactor-status-heading {
+  color: var(--accent-red);
+  text-shadow: 0 0 14px rgba(255, 51, 102, 0.8);
+}
+
+/* Keyframes */
+@keyframes rotateClockwise {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rotateCounterClockwise {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes corePulse {
+  0%, 100% {
+    transform: scale(0.96);
+    box-shadow: 0 0 30px var(--cyan-core), 0 0 60px rgba(0, 240, 255, 0.5);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 45px var(--cyan-bright), 0 0 85px rgba(0, 240, 255, 0.8);
+  }
+}
+
+@keyframes voicePulse {
+  from { transform: scale(0.95); }
+  to { transform: scale(1.08); }
+}
+
+@keyframes successFlash {
+  0% { transform: scale(0.9); filter: brightness(1.8); }
+  50% { transform: scale(1.15); filter: brightness(2.2); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes failShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}

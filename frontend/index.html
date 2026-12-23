@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>J.A.R.V.I.S. Personal AI Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/css/jarvis.css"/>
+<link rel="stylesheet" href="/css/reactor.css"/>
+<link rel="stylesheet" href="/css/modules.css"/>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<div id="app-container">
+
+  <!-- ===== TOP HUD HEADER ===== -->
+  <header class="hud-header">
+    <div class="brand-section">
+      <div class="brand-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="4"/>
+          <line x1="12" y1="2" x2="12" y2="5"/>
+          <line x1="12" y1="19" x2="12" y2="22"/>
+          <line x1="2" y1="12" x2="5" y2="12"/>
+          <line x1="19" y1="12" x2="22" y2="12"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>J.A.R.V.I.S.</h1>
+        <span>Just A Rather Very Intelligent System &nbsp;|&nbsp; Mark IV</span>
+      </div>
+    </div>
+
+    <div class="header-telemetry">
+      <div class="hud-pill">
+        <div class="hud-pill-icon"></div>
+        <span>CPU</span>
+        <strong id="hdr-cpu-val">--</strong>
+      </div>
+      <div class="hud-pill">
+        <div class="hud-pill-icon" style="background:#3b82f6; box-shadow:0 0 8px #3b82f6;"></div>
+        <span>RAM</span>
+        <strong id="hdr-ram-val">--</strong>
+      </div>
+      <div class="hud-pill">
+        <div class="hud-pill-icon" style="background:#00ff88; box-shadow:0 0 8px #00ff88;"></div>
+        <span>BAT</span>
+        <strong id="hdr-bat-val">--</strong>
+      </div>
+      <div class="hud-pill" id="hdr-voice-badge" style="color:var(--cyan-bright); font-size:0.75rem;">🎙️ JARVIS Voice</div>
+      <span class="header-clock" id="hud-live-clock">--</span>
+      <span class="status-badge status-idle" id="hud-status-badge">IDLE</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="hud-sound-toggle" title="Toggle Sound Effects">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="hud-settings-btn" title="Configure JARVIS Settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN WRAPPER ===== -->
+  <div class="main-wrapper">
+
+    <!-- ===== LEFT SIDEBAR NAVIGATION ===== -->
+    <nav class="sidebar">
+      <div class="nav-section-title">Core Modules</div>
+
+      <div class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </div>
+
+      <div class="nav-item" data-view="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>AI Chat Assistant</span>
+        <span class="nav-badge">Gemini</span>
+      </div>
+
+      <div class="nav-item" data-view="voice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span>Voice Assistant</span>
+      </div>
+
+      <div class="nav-item" data-view="automation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+        <span>Desktop Automation</span>
+      </div>
+
+      <div class="nav-item" data-view="documents">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Smart Documents</span>
+      </div>
+
+      <div class="nav-item" data-view="coding">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>Mistake Detective</span>
+        <span class="nav-badge">C/C++/Py/Java</span>
+      </div>
+
+      <div class="nav-item" data-view="pdf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 11h2"/></svg>
+        <span>PDF Assistant</span>
+      </div>
+
+      <div class="nav-item" data-view="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Task Manager</span>
+      </div>
+
+      <div class="nav-item" data-view="system">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>System Monitor</span>
+      </div>
+    </nav>
+
+    <!-- ===== CONTENT VIEWPORT ===== -->
+    <main class="viewport-content">
+
+      <!-- ========== VIEW: DASHBOARD ========== -->
+      <div class="view-page active" id="view-dashboard">
+        <div style="display:grid; grid-template-columns:1fr auto 1fr; gap:24px; height:100%;">
+
+          <!-- Left Panel: System Mini Widgets + Recent Commands -->
+          <div style="display:flex; flex-direction:column; gap:16px;">
+
+            <div class="hud-card">
+              <div class="card-title">
+                <span>SYSTEM TELEMETRY</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:14px; text-align:center;">
+                <!-- CPU Dial -->
+                <div>
+                  <div class="svg-dial-wrapper" id="dial-cpu">
+                    <svg width="110" height="110" viewBox="0 0 110 110">
+                      <circle cx="55" cy="55" r="45" fill="none" stroke="rgba(0,240,255,0.1)" stroke-width="8"/>
+                      <circle class="dial-circle-progress" cx="55" cy="55" r="45" fill="none" stroke="#00f0ff" stroke-width="8" stroke-linecap="round" transform="rotate(-90 55 55)" style="filter:drop-shadow(0 0 6px #00f0ff)"/>
+                    </svg>
+                    <div class="svg-dial-value">0%</div>
+                  </div>
+                  <div style="font-family:var(--font-hud); font-size:0.72rem; color:var(--text-muted); margin-top:4px;">CPU</div>
+                </div>
+                <!-- RAM Dial -->
+                <div>
+                  <div class="svg-dial-wrapper" id="dial-ram">
+                    <svg width="110" height="110" viewBox="0 0 110 110">
+                      <circle cx="55" cy="55" r="45" fill="none" stroke="rgba(59,130,246,0.1)" stroke-width="8"/>
+                      <circle class="dial-circle-progress" cx="55" cy="55" r="45" fill="none" stroke="#3b82f6" stroke-width="8" stroke-linecap="round" transform="rotate(-90 55 55)" style="filter:drop-shadow(0 0 6px #3b82f6)"/>
+                    </svg>
+                    <div class="svg-dial-value" style="color:#3b82f6;">0%</div>
+                  </div>
+                  <div style="font-family:var(--font-hud); font-size:0.72rem; color:var(--text-muted); margin-top:4px;">RAM</div>
+                </div>
+                <!-- Battery Dial -->
+                <div>
+                  <div class="svg-dial-wrapper" id="dial-bat">
+                    <svg width="110" height="110" viewBox="0 0 110 110">
+                      <circle cx="55" cy="55" r="45" fill="none" stroke="rgba(0,255,136,0.1)" stroke-width="8"/>
+                      <circle class="dial-circle-progress" cx="55" cy="55" r="45" fill="none" stroke="#00ff88" stroke-width="8" stroke-linecap="round" transform="rotate(-90 55 55)" style="filter:drop-shadow(0 0 6px #00ff88)"/>
+                    </svg>
+                    <div class="svg-dial-value" style="color:#00ff88;">0%</div>
+                  </div>
+                  <div style="font-family:var(--font-hud); font-size:0.72rem; color:var(--text-muted); margin-top:4px;">BATTERY</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-card" style="flex:1; overflow:hidden;">
+              <div class="card-title">
+                <span>RECENT COMMANDS</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg>
+              </div>
+              <div style="overflow-y:auto; max-height:260px;">
+                <table class="recent-activity-table">
+                  <thead>
+                    <tr>
+                      <th>TIME</th>
+                      <th>COMMAND</th>
+                      <th>STATUS</th>
+                      <th>DETAILS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="automation-logs-body">
+                    <tr><td colspan="4" style="color:var(--text-dim); padding:12px;">No commands executed yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Center: Arc Reactor + Command Interface -->
+          <div style="display:flex; flex-direction:column; align-items:center; gap:0; min-width:380px;">
+            <div class="reactor-stage-container state-idle" id="reactor-stage">
+              <div class="reactor-wrapper">
+                <div class="reactor-ring reactor-outer-ring"></div>
+                <div class="reactor-ring reactor-segmented-ring"></div>
+                <div class="reactor-ring reactor-coord-ring"></div>
+                <div class="reactor-ring reactor-inner-ring"></div>
+                <div class="reactor-coils" id="reactor-coils"></div>
+                <div class="reactor-core"></div>
+                <canvas class="reactor-waveform-canvas" id="reactor-canvas" width="320" height="320"></canvas>
+              </div>
+
+              <div class="reactor-state-text">
+                <div class="reactor-status-heading" id="reactor-status-title">INITIALIZING...</div>
+                <div class="reactor-status-subtext" id="reactor-status-sub">Starting up neural subsystems...</div>
+              </div>
+
+              <div class="reactor-transcript-bubble" id="reactor-bubble">
+                Speak a command or type below, sir.
+              </div>
+
+              <div class="quick-action-chips">
+                <div class="action-chip" onclick="window.jarvisApp && window.jarvisApp.executeCommand('open youtube')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  YouTube
+                </div>
+                <div class="action-chip" onclick="window.jarvisApp && window.jarvisApp.executeCommand('open notepad')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                  Notepad
+                </div>
+                <div class="action-chip" onclick="window.jarvisApp && window.jarvisApp.executeCommand('open chrome')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+                  Chrome
+                </div>
+                <div class="action-chip" onclick="window.jarvisApp && window.jarvisApp.executeCommand('open calculator')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>
+                  Calculator
+                </div>
+                <div class="action-chip" onclick="window.jarvisApp && window.jarvisApp.executeCommand('open vs code')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                  VS Code
+                </div>
+                <div class="action-chip" onclick="window.jarvisApp && window.jarvisApp.executeCommand('what time is it')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  Current Time
+                </div>
+                <div class="action-chip" onclick="window.jarvisApp && window.jarvisApp.executeCommand('what can you do')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  Help
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:16px;">
+                <button class="hud-btn hud-btn-primary" id="continuous-mic-toggle" onclick="window.voiceAssistant && window.voiceAssistant.toggleContinuousMode()" style="font-size:0.85rem; padding:10px 22px; border-radius:24px; box-shadow:0 0 20px rgba(0,240,255,0.4); font-weight:700; letter-spacing:1px;">
+                  🟢 CONTINUOUS EAR: ACTIVE (Say "Hey Jarvis")
+                </button>
+                <div style="font-size:0.75rem; color:var(--text-muted); letter-spacing:0.5px;">
+                  🎤 Always listening &mdash; say <strong>"Hey Jarvis"</strong> or <strong>"Hey Jarvis open YouTube"</strong> at any time!
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Module Quick-Launch + Info -->
+          <div style="display:flex; flex-direction:column; gap:16px;">
+
+            <div class="hud-card">
+              <div class="card-title">
+                <span>QUICK LAUNCH</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.openWebsite('youtube')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  YouTube
+                </button>
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.launchApp('notepad')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                  Notepad
+                </button>
+                <button class="hud-btn" onclick="window.jarvisApp && window.jarvisApp.switchView('chat')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  AI Chat
+                </button>
+                <button class="hud-btn" onclick="window.jarvisApp && window.jarvisApp.switchView('voice')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/></svg>
+                  Voice Studio
+                </button>
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.launchApp('chrome')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+                  Chrome
+                </button>
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.launchApp('vscode')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                  VS Code
+                </button>
+                <button class="hud-btn" onclick="window.jarvisApp && window.jarvisApp.switchView('pdf')">PDF</button>
+                <button class="hud-btn" onclick="window.jarvisApp && window.jarvisApp.switchView('system')">Diagnostics</button>
+              </div>
+            </div>
+
+            <div class="hud-card" style="flex:1;">
+              <div class="card-title">
+                <span>PENDING TASKS</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+              <div id="dashboard-tasks-mini" style="display:flex; flex-direction:column; gap:8px; overflow-y:auto; max-height:200px; font-size:0.88rem;">
+                <p style="color:var(--text-dim);">Loading tasks...</p>
+              </div>
+              <button class="hud-btn" style="width:100%; margin-top:12px;" onclick="window.jarvisApp && window.jarvisApp.switchView('tasks')">View All Tasks</button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== VIEW: AI CHAT ========== -->
+      <div class="view-page" id="view-chat">
+        <div class="chat-module-container">
+          <div class="hud-card" style="display:flex; justify-content:space-between; align-items:center; padding:12px 18px;">
+            <div>
+              <span style="font-family:var(--font-hud); font-size:0.9rem; color:var(--cyan-core); letter-spacing:2px;">AI CHAT ASSISTANT</span>
+              <span style="font-size:0.78rem; color:var(--text-muted); margin-left:12px;">Powered by Gemini &mdash; Maintains Conversation Context</span>
+            </div>
+            <button class="hud-btn hud-btn-danger" onclick="window.jarvisModules && window.jarvisModules.clearChatHistory()" style="padding:6px 12px; font-size:0.72rem;">Clear Memory</button>
+          </div>
+          <div class="chat-history-box" id="chat-history"></div>
+          <div class="chat-input-bar">
+            <input type="text" id="chat-input-text" class="hud-input" placeholder="Communicate with J.A.R.V.I.S...." style="flex:1;"/>
+            <button class="hud-btn hud-btn-primary" id="chat-send-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              Transmit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== VIEW: VOICE ASSISTANT ========== -->
+      <div class="view-page" id="view-voice">
+        <div class="voice-studio-container">
+          <div class="hud-card voice-scope-card">
+            <div class="card-title">VOCAL INTERFACE STUDIO</div>
+            <canvas class="voice-scope-canvas" id="voice-waveform-canvas"></canvas>
+            <div class="voice-controls-row">
+              <button class="hud-btn hud-btn-primary mic-btn" id="voice-mic-btn" onclick="window.voiceAssistant && window.voiceAssistant.toggleListening()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                Activate Mic
+              </button>
+              <button class="hud-btn" id="voice-pause-btn" disabled onclick="window.voiceAssistant && window.voiceAssistant.pauseSpeaking()">Pause</button>
+              <button class="hud-btn hud-btn-danger" id="voice-stop-btn" disabled onclick="window.voiceAssistant && window.voiceAssistant.stopSpeaking()">Stop Speech</button>
+              <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.testVocalSynthesis()">Test TTS</button>
+            </div>
+            <!-- Male Voice Test Button -->
+            <button class="hud-btn" style="width:100%; margin-top:8px; border-color:#ffd700; color:#ffd700; font-weight:700;" onclick="
+              if(window.voiceAssistant){
+                const v = window.voiceAssistant.selectedVoice;
+                console.log('🔊 Selected voice:', v ? v.name : 'None');
+                window.voiceAssistant.speak('J.A.R.V.I.S. vocal matrix online. Standing by for orders, sir. This is an authentic male voice test.');
+              }
+            ">🔊 Test Male J.A.R.V.I.S. Voice (Check Console for Voice Name)</button>
+            <div style="width:100%;">
+              <label style="font-family:var(--font-hud); font-size:0.72rem; color:var(--cyan-core); letter-spacing:1px; display:block; margin-bottom:6px;">VOICE PROFILE</label>
+              <select class="hud-select" id="voice-select"></select>
+            </div>
+            <div class="voice-settings-grid">
+              <div>
+                <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:4px;">Pitch: <span id="pitch-display">0.95</span></label>
+                <input type="range" id="voice-pitch-slider" min="0.5" max="2.0" step="0.05" value="0.95" style="width:100%; accent-color:var(--cyan-core);" oninput="document.getElementById('pitch-display').textContent=this.value"/>
+              </div>
+              <div>
+                <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:4px;">Rate: <span id="rate-display">1.05</span></label>
+                <input type="range" id="voice-rate-slider" min="0.5" max="2.0" step="0.05" value="1.05" style="width:100%; accent-color:var(--cyan-core);" oninput="document.getElementById('rate-display').textContent=this.value"/>
+              </div>
+            </div>
+            <button class="hud-btn" style="width:100%;" onclick="window.jarvisModules && window.jarvisModules.applyVoiceSettings()">Apply Voice Settings</button>
+          </div>
+
+          <div class="hud-card voice-phrases-card">
+            <div class="card-title">SAMPLE VOICE COMMANDS</div>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">Click any phrase to execute instantly:</p>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('open chrome', true)">🌐 &nbsp;"Open Chrome"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('open notepad', true)">📝 &nbsp;"Open Notepad"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('open calculator', true)">🧮 &nbsp;"Open Calculator"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('open vs code', true)">💻 &nbsp;"Open VS Code"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('open youtube', true)">▶️ &nbsp;"Open YouTube"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('search for python tutorials', true)">🔍 &nbsp;"Search for Python tutorials"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('volume up', true)">🔊 &nbsp;"Volume Up"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('volume down', true)">🔉 &nbsp;"Volume Down"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('mute', true)">🔇 &nbsp;"Mute"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('play music', true)">⏯️ &nbsp;"Play Music"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('what time is it', true)">🕐 &nbsp;"What time is it?"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('tell me about artificial intelligence', true)">🤖 &nbsp;"Tell me about AI"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('who are you', true)">❓ &nbsp;"Who are you?"</div>
+            <div class="phrase-item" onclick="window.jarvisApp && window.jarvisApp.executeCommand('what can you do', true)">📋 &nbsp;"What can you do?"</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== VIEW: DESKTOP AUTOMATION ========== -->
+      <div class="view-page" id="view-automation">
+        <div class="automation-container">
+
+          <div class="hud-card">
+            <div class="card-title">APPLICATION LAUNCHER</div>
+            <div class="apps-grid">
+              <div class="app-tile" onclick="window.jarvisModules && window.jarvisModules.launchApp('notepad')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Notepad</span>
+              </div>
+              <div class="app-tile" onclick="window.jarvisModules && window.jarvisModules.launchApp('chrome')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>
+                <span>Chrome</span>
+              </div>
+              <div class="app-tile" onclick="window.jarvisModules && window.jarvisModules.launchApp('calculator')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+                <span>Calculator</span>
+              </div>
+              <div class="app-tile" onclick="window.jarvisModules && window.jarvisModules.launchApp('vscode')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>VS Code</span>
+              </div>
+              <div class="app-tile" onclick="window.jarvisModules && window.jarvisModules.launchApp('explorer')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <span>Explorer</span>
+              </div>
+              <div class="app-tile" onclick="window.jarvisModules && window.jarvisModules.launchApp('paint')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span>Paint</span>
+              </div>
+              <div class="app-tile" onclick="window.jarvisModules && window.jarvisModules.launchApp('taskmgr')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span>Task Manager</span>
+              </div>
+              <div class="app-tile" onclick="window.jarvisModules && window.jarvisModules.launchApp('cmd')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                <span>CMD</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+            <div class="hud-card">
+              <div class="card-title">WEBSITE NAVIGATOR</div>
+              <div style="display:flex; gap:10px; margin-bottom:14px;">
+                <input type="text" id="website-input" class="hud-input" placeholder="Enter URL or site name..." style="flex:1;"/>
+                <button class="hud-btn hud-btn-primary" onclick="window.jarvisModules && window.jarvisModules.openWebsite(document.getElementById('website-input').value)">Navigate</button>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;">
+                <button class="hud-btn" style="font-size:0.72rem;" onclick="window.jarvisModules && window.jarvisModules.openWebsite('google')">Google</button>
+                <button class="hud-btn" style="font-size:0.72rem;" onclick="window.jarvisModules && window.jarvisModules.openWebsite('youtube')">YouTube</button>
+                <button class="hud-btn" style="font-size:0.72rem;" onclick="window.jarvisModules && window.jarvisModules.openWebsite('github')">GitHub</button>
+                <button class="hud-btn" style="font-size:0.72rem;" onclick="window.jarvisModules && window.jarvisModules.openWebsite('gmail')">Gmail</button>
+              </div>
+            </div>
+
+            <div class="hud-card">
+              <div class="card-title">MEDIA CONTROLLER</div>
+              <div class="media-controller-box">
+                <button class="media-btn" title="Previous Track" onclick="window.jarvisModules && window.jarvisModules.mediaControl('prev')">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                </button>
+                <button class="media-btn media-btn-large" title="Play / Pause" onclick="window.jarvisModules && window.jarvisModules.mediaControl('play_pause')">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </button>
+                <button class="media-btn" title="Next Track" onclick="window.jarvisModules && window.jarvisModules.mediaControl('next')">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                </button>
+                <button class="media-btn" title="Mute" onclick="window.jarvisModules && window.jarvisModules.mediaControl('mute')">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
+                </button>
+              </div>
+              <div style="display:flex; gap:10px; justify-content:center;">
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.mediaControl('volume_down')">Vol −</button>
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.mediaControl('volume_up')">Vol +</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-title">MULTI-STEP MACROS</div>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.runMultiStepMacro('notepad_note')">
+                📝 Auto Write Notepad Memo
+              </button>
+              <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.runMultiStepMacro('dev_workspace')">
+                💻 Launch Dev Workspace (VSCode + Chrome + GitHub)
+              </button>
+              <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.runMultiStepMacro('system_health')">
+                🔧 System Health Audit + Task Manager
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ========== VIEW: SMART DOCUMENTS ========== -->
+      <div class="view-page" id="view-documents">
+        <div class="document-module-grid">
+          <div class="doc-editor-panel">
+            <div class="hud-card">
+              <div class="card-title">DOCUMENT COMPOSER</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:10px; margin-bottom:12px;">
+                <input type="text" id="doc-title-input" class="hud-input" placeholder="Document title..." value="JARVIS Research Brief"/>
+                <select class="hud-select" id="doc-type-select">
+                  <option value="docx">Microsoft Word (.docx)</option>
+                  <option value="txt">Plain Text (.txt)</option>
+                </select>
+                <div style="display:flex; gap:8px;">
+                  <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.openEditor('notepad')">Notepad</button>
+                  <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.openEditor('word')">Word</button>
+                </div>
+              </div>
+              <textarea id="doc-content-textarea" class="doc-editor-textarea" placeholder="Compose or dictate document content here, sir. Use the AI Generate button for AI-drafted content..."></textarea>
+              <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+                <button class="hud-btn hud-btn-primary" onclick="window.jarvisModules && window.jarvisModules.saveDocument()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  Save to Desktop
+                </button>
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.generateAiDocumentContent()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  AI Generate Content
+                </button>
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.dictateToActiveWindow()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/></svg>
+                  Dictate to App
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-card" style="overflow:hidden; display:flex; flex-direction:column;">
+            <div class="card-title">SAVED DOCUMENTS</div>
+            <div style="overflow-y:auto; flex:1;">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th>FILENAME</th><th>TYPE</th><th>CREATED</th><th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="saved-docs-tbody">
+                  <tr><td colspan="4" style="color:var(--text-dim); padding:12px;">No documents saved yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== VIEW: MISTAKE DETECTIVE ========== -->
+      <div class="view-page" id="view-coding">
+        <div class="coding-container">
+          <div class="code-editor-wrapper">
+            <div class="hud-card" style="padding:12px 16px;">
+              <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                <span style="font-family:var(--font-hud); font-size:0.9rem; color:var(--cyan-core); letter-spacing:2px;">MISTAKE DETECTIVE</span>
+                <select class="hud-select" id="code-lang-select" style="width:160px;" onchange="window.jarvisModules && window.jarvisModules.loadCodeSample(this.value)">
+                  <option value="python">Python</option>
+                  <option value="c">C</option>
+                  <option value="cpp">C++</option>
+                  <option value="java">Java</option>
+                </select>
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.loadCodeSample(document.getElementById('code-lang-select').value)">Load Sample</button>
+                <button class="hud-btn hud-btn-primary" onclick="window.jarvisModules && window.jarvisModules.diagnoseCode()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  Run Diagnosis
+                </button>
+                <button class="hud-btn" onclick="document.getElementById('code-editor-input').value=''; document.getElementById('code-diagnostics-results').innerHTML=''">Clear</button>
+              </div>
+            </div>
+            <textarea id="code-editor-input" class="code-editor-pane" placeholder="// Paste your C, C++, Python, or Java code here for analysis..." spellcheck="false"></textarea>
+          </div>
+
+          <div class="code-diagnostics-pane" id="code-diagnostics-results">
+            <div class="hud-card" style="text-align:center; padding:40px 20px;">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-core)" stroke-width="1.5" style="opacity:0.5; margin:0 auto 12px; display:block;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <p style="color:var(--text-muted);">Paste code and click <strong>Run Diagnosis</strong> to begin forensic code audit.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== VIEW: PDF ASSISTANT ========== -->
+      <div class="view-page" id="view-pdf">
+        <div class="pdf-container">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="hud-card">
+              <div class="card-title">PDF DOCUMENT UPLOAD</div>
+              <div class="pdf-dropzone" id="pdf-dropzone"
+                   ondragover="event.preventDefault(); this.classList.add('dragover')"
+                   ondragleave="this.classList.remove('dragover')"
+                   ondrop="event.preventDefault(); this.classList.remove('dragover'); window.jarvisModules && window.jarvisModules.uploadPdfFile(event.dataTransfer.files[0])">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="12" y1="18" x2="12" y2="12"/>
+                  <line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+                <p style="font-family:var(--font-hud); font-size:0.85rem; color:var(--cyan-core);">DROP PDF HERE</p>
+                <p style="font-size:0.8rem; color:var(--text-muted);">or click to browse files</p>
+                <input type="file" id="pdf-file-input" accept=".pdf" style="display:none" onchange="window.jarvisModules && window.jarvisModules.uploadPdfFile(this.files[0])"/>
+                <button class="hud-btn" onclick="document.getElementById('pdf-file-input').click()">Browse PDF</button>
+              </div>
+              <div id="pdf-file-info" style="margin-top:12px; font-size:0.85rem; color:var(--text-muted);">No document loaded.</div>
+            </div>
+
+            <div class="hud-card">
+              <div class="card-title">PDF ACTIONS</div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.summarizeCurrentPdf()">📋 Executive Summary</button>
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.extractPdfPoints()">📌 Extract Key Points</button>
+                <button class="hud-btn" onclick="window.jarvisModules && window.jarvisModules.generatePdfNotes()">📓 Generate Study Notes</button>
+              </div>
+            </div>
+
+            <div class="hud-card">
+              <div class="card-title">ASK A QUESTION</div>
+              <input type="text" id="pdf-question-input" class="hud-input" placeholder="e.g. What is the main conclusion?" style="margin-bottom:10px;"/>
+              <button class="hud-btn hud-btn-primary" style="width:100%;" onclick="window.jarvisModules && window.jarvisModules.askPdfQuestion()">Query Document</button>
+            </div>
+          </div>
+
+          <div class="hud-card" style="display:flex; flex-direction:column; overflow:hidden;">
+            <div class="card-title">ANALYSIS OUTPUT</div>
+            <div id="pdf-results-box" style="flex:1; overflow-y:auto; font-size:0.9rem; line-height:1.7; color:var(--text-main);">
+              <p style="color:var(--text-dim); padding:20px; text-align:center;">Upload a PDF document to begin analysis, sir.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== VIEW: TASK MANAGER ========== -->
+      <div class="view-page" id="view-tasks">
+        <div class="tasks-container">
+          <div class="hud-card" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card-title">NEW TASK</div>
+            <input type="text" id="task-title-input" class="hud-input" placeholder="Task title..."/>
+            <textarea id="task-desc-input" class="hud-input" placeholder="Description (optional)..." style="height:70px; resize:none;"></textarea>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <select class="hud-select" id="task-priority-select">
+                <option>Urgent</option>
+                <option selected>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+              </select>
+              <select class="hud-select" id="task-category-select">
+                <option>General</option>
+                <option>Work</option>
+                <option>Research</option>
+                <option>Personal</option>
+                <option>Development</option>
+              </select>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div>
+                <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:4px;">Due Date</label>
+                <input type="date" id="task-due-date" class="hud-input"/>
+              </div>
+              <div>
+                <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:4px;">Due Time</label>
+                <input type="time" id="task-due-time" class="hud-input"/>
+              </div>
+            </div>
+            <label style="display:flex; align-items:center; gap:10px; font-size:0.88rem; cursor:pointer;">
+              <input type="checkbox" id="task-reminder-checkbox" style="accent-color:var(--cyan-core); width:16px; height:16px;"/>
+              Enable Voice Reminder when due
+            </label>
+            <button class="hud-btn hud-btn-primary" onclick="window.jarvisModules && window.jarvisModules.createTask()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Schedule Task
+            </button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px; overflow:hidden;">
+            <div class="hud-card" style="padding:12px 16px;">
+              <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <span style="font-family:var(--font-hud); font-size:0.85rem; color:var(--cyan-core);">TASK LOG</span>
+                <button class="tab-btn active" onclick="this.parentElement.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); window.jarvisModules && window.jarvisModules.loadTasks('all')">All</button>
+                <button class="tab-btn" onclick="this.parentElement.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); window.jarvisModules && window.jarvisModules.loadTasks('pending')">Pending</button>
+                <button class="tab-btn" onclick="this.parentElement.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); window.jarvisModules && window.jarvisModules.loadTasks('completed')">Completed</button>
+              </div>
+            </div>
+            <div class="task-list-box" id="tasks-list-container">
+              <p style="color:var(--text-dim); padding:12px;">Loading task registry...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== VIEW: SYSTEM MONITOR ========== -->
+      <div class="view-page" id="view-system">
+        <div class="system-module-grid">
+
+          <div class="hud-card">
+            <div class="card-title">PERFORMANCE TIMELINE (CPU / RAM)</div>
+            <canvas id="telemetry-chart" class="telemetry-chart-canvas" width="600" height="180"></canvas>
+            <div style="display:flex; gap:16px; margin-top:10px; font-size:0.78rem;">
+              <span style="color:var(--cyan-core);">━ CPU Usage</span>
+              <span style="color:#3b82f6;">━ RAM Usage</span>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-title">LIVE METRICS</div>
+            <div style="display:flex; flex-direction:column; gap:12px; font-size:0.9rem;">
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--cyan-dim); padding-bottom:8px;">
+                <span style="color:var(--text-muted);">CPU Usage</span>
+                <strong id="val-cpu-text" style="color:var(--cyan-core);">--</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--cyan-dim); padding-bottom:8px;">
+                <span style="color:var(--text-muted);">Memory (RAM)</span>
+                <strong id="val-ram-text" style="color:#3b82f6;">--</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--cyan-dim); padding-bottom:8px;">
+                <span style="color:var(--text-muted);">Battery Status</span>
+                <strong id="val-bat-text" style="color:#00ff88;">--</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--text-muted);">System Uptime</span>
+                <strong id="val-uptime-text" style="color:var(--accent-gold);">--</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-title">STORAGE PARTITIONS</div>
+            <div id="telemetry-storage-list">
+              <p style="color:var(--text-dim);">Loading storage data...</p>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-title">SYSTEM SPECIFICATIONS</div>
+            <table class="doc-table">
+              <tbody id="telemetry-spec-table">
+                <tr><td colspan="2" style="color:var(--text-dim);">Loading system information...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===== BOTTOM COMMAND DOCK ===== -->
+  <div class="command-dock">
+    <button class="mic-trigger-btn" id="global-mic-btn" title="Activate Voice Input">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="23"/>
+        <line x1="8" y1="23" x2="16" y2="23"/>
+      </svg>
+    </button>
+    <div class="command-input-container">
+      <input type="text" id="global-command-input" placeholder="Speak a command or type here... e.g. 'open chrome', 'what time is it', 'tell me about AI'"/>
+      <button class="command-send-btn" id="global-command-send">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== SETTINGS MODAL ===== -->
+<div class="hud-modal" id="settings-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>SYSTEM CONFIGURATION</h2>
+      <button class="modal-close-btn" id="settings-modal-close">✕</button>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:18px;">
+      <div>
+        <label style="font-family:var(--font-hud); font-size:0.78rem; color:var(--cyan-core); letter-spacing:1px; display:block; margin-bottom:8px;">GEMINI API KEY</label>
+        <input type="password" id="settings-api-key-input" class="hud-input" placeholder="Enter your Google Gemini API key..."/>
+        <div id="settings-key-status" style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">Checking current configuration...</div>
+      </div>
+
+      <div style="background:rgba(0,240,255,0.06); border:1px solid var(--cyan-dim); border-radius:6px; padding:14px; font-size:0.82rem; color:var(--text-muted);">
+        <strong style="color:var(--cyan-core);">HOW TO GET YOUR API KEY:</strong><br/>
+        1. Visit <strong>aistudio.google.com</strong><br/>
+        2. Click "Get API Key" → "Create API Key"<br/>
+        3. Copy and paste the key above<br/>
+        4. Without a key, J.A.R.V.I.S. runs using its built-in autonomous core.
+      </div>
+
+      <div style="display:flex; gap:12px;">
+        <button class="hud-btn" id="settings-test-key-btn">Test API Key</button>
+        <button class="hud-btn hud-btn-primary" id="settings-save-btn">Save Configuration</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript Load Order -->
+<script src="/js/audio.js?v=4.4"></script>
+<script src="/js/reactor.js?v=4.4"></script>
+<script src="/js/voice.js?v=4.4"></script>
+<script src="/js/telemetry.js?v=4.4"></script>
+<script src="/js/modules.js?v=4.4"></script>
+<script src="/js/app.js?v=4.4"></script>
+
+<!-- Dashboard Mini-Tasks Quick Loader -->
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Load mini tasks on dashboard
+    try {
+      const res = await fetch('/api/tasks?status=pending');
+      if (res.ok) {
+        const data = await res.json();
+        const container = document.getElementById('dashboard-tasks-mini');
+        if (container) {
+          if (data.tasks.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-dim); font-size:0.85rem;">No pending tasks.</p>';
+          } else {
+            container.innerHTML = data.tasks.slice(0, 5).map(t => `
+              <div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--cyan-dim);">
+                <input type="checkbox" style="accent-color:var(--cyan-core);" ${t.completed ? 'checked' : ''} onchange="window.jarvisModules && window.jarvisModules.toggleTask(${t.id}); this.closest('div').style.opacity='0.4'">
+                <div>
+                  <div style="font-size:0.88rem; font-weight:600;">${t.title}</div>
+                  <div class="priority-badge priority-${t.priority}" style="margin-top:2px;">${t.priority}</div>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      }
+    } catch(e) {}
+
+    // Click to load PDF dropzone
+    document.getElementById('pdf-dropzone')?.addEventListener('click', (e) => {
+      if (e.target.tagName !== 'BUTTON') {
+        document.getElementById('pdf-file-input')?.click();
+      }
+    });
+
+    // Load default code sample
+    if (window.jarvisModules) {
+      window.jarvisModules.loadCodeSample('python');
+    }
+  });
+</script>
+
+</body>
+</html>
